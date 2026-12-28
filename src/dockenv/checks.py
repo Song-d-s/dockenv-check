@@ -13,6 +13,8 @@ from dockenv.secretscan import IGNORE_RE, mask, scan_value
 # When the same variable is referenced several times, report the strongest usage.
 _KIND_PRIORITY = {"plain": 2, "required": 2, "passthrough": 1}
 
+EXAMPLE_FILENAMES = (".env.example", ".env.sample", ".env.template", ".env.dist")
+
 
 @dataclass
 class CheckConfig:
@@ -58,7 +60,7 @@ def run_check(config: CheckConfig) -> CheckResult:
         raise DockenvError(f"{display_path(directory)}: directory not found")
 
     env_path = _resolve(config.env_path, directory / ".env")
-    example_path = _resolve(config.example_path, directory / ".env.example")
+    example_path = _resolve_example(config.example_path, directory)
     if config.compose_paths:
         for path in config.compose_paths:
             if not path.is_file():
@@ -125,6 +127,16 @@ def _resolve(explicit: Path | None, default: Path) -> Path:
     if not explicit.is_file():
         raise DockenvError(f"{display_path(explicit)}: file not found")
     return explicit
+
+
+def _resolve_example(explicit: Path | None, directory: Path) -> Path:
+    if explicit is not None:
+        return _resolve(explicit, directory / ".env.example")
+    for name in EXAMPLE_FILENAMES:
+        candidate = directory / name
+        if candidate.is_file():
+            return candidate
+    return directory / ".env.example"
 
 
 def compare_env_files(env: EnvFile, example: EnvFile) -> list[Finding]:

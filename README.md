@@ -41,7 +41,7 @@ pip install -e ".[dev]"
 
 ### `dockenv check`
 
-Run it in the project directory. It picks up `.env`, `.env.example` and the Compose file (`compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml`, plus a matching `*.override.*` file) automatically.
+Run it in the project directory. It picks up `.env`, the example file (the first existing of `.env.example`, `.env.sample`, `.env.template`, `.env.dist`) and the Compose file (`compose.yaml`, `compose.yml`, `docker-compose.yaml` or `docker-compose.yml`, plus a matching `*.override.*` file) automatically.
 
 ```console
 $ dockenv check
@@ -68,7 +68,7 @@ dockenv check [DIR] [--env PATH] [--example PATH] [--compose PATH]...
 | --- | --- |
 | `DIR` | Project directory (default: current directory) |
 | `--env PATH` | Path to the `.env` file (default: `DIR/.env`) |
-| `--example PATH` | Path to the `.env.example` file (default: `DIR/.env.example`) |
+| `--example PATH` | Path to the example env file (default: first of `.env.example`, `.env.sample`, `.env.template`, `.env.dist` in `DIR`) |
 | `--compose PATH` | Compose file to check. Repeat it for several files. Disables auto-detection |
 | `--format json` | Machine-readable output |
 | `--strict` | Treat warnings as errors |

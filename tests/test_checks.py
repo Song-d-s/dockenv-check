@@ -69,6 +69,37 @@ def test_missing_example_is_a_warning(project: Project) -> None:
     assert result.findings[0].severity is Severity.WARNING
 
 
+@pytest.mark.parametrize("name", [".env.example", ".env.sample", ".env.template", ".env.dist"])
+def test_example_filename_autodetection(project: Project, name: str) -> None:
+    project.write(name, "A=\nB=\n")
+    project.write(".env", "A=1\n")
+    result = check()
+    assert result.example == name
+    assert rules(result) == [("missing-key", ".env", None, "B")]
+
+
+def test_example_filename_precedence(project: Project) -> None:
+    project.write(".env.dist", "DIST_ONLY=\n")
+    project.write(".env.template", "TEMPLATE_ONLY=\n")
+    assert check().example == ".env.template"
+
+    project.write(".env.sample", "SAMPLE_ONLY=\n")
+    assert check().example == ".env.sample"
+
+    project.write(".env.example", "EXAMPLE_ONLY=\n")
+    assert check().example == ".env.example"
+
+
+def test_explicit_example_overrides_autodetection(project: Project) -> None:
+    project.write(".env.example", "A=\n")
+    project.write(".env.sample", "A=\n")
+    project.write("custom.example", "B=\n")
+    project.write(".env", "B=1\n")
+    result = check(example_path=Path("custom.example"))
+    assert result.example == "custom.example"
+    assert result.findings == []
+
+
 def test_ci_mode_without_env_file(project: Project) -> None:
     project.write(".env.example", "DATABASE_URL=\n")
     project.write(
